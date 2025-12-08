@@ -71,7 +71,14 @@ export const getAllTweets = async (req, res) => {
 };
 
 export const getUserTweets = async (req, res) => {
-
+    try {
+        const userId = req.params.id;
+        const tweets = await Tweet.find({ userId }).sort({ createdAt: -1 });
+        return res.status(200).json(tweets);
+    }
+    catch (error) {
+        return res.status(500).json({ message: "Internal Server Error" });
+    }
 };
 
 export const getExploreTweets = async (req, res) => {
