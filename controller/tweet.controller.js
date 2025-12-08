@@ -1,0 +1,53 @@
+import Tweet from '../models/tweet.model.js';
+import User from '../models/user.model.js';
+
+export const createTweet = async (req, res) => {
+    try {
+        const { content } = req.body;
+        const userId = req.user;
+        const newTweet = new Tweet({
+            userId,
+            content
+        });
+        await newTweet.save();
+        return res.status(201).json(newTweet);
+    }
+    catch (error) {
+        return res.status(500).json({ message: "Internal Server Error" });
+    }
+};
+
+export const deleteTweet = async (req, res) => {
+    try {
+        const tweetId = req.params.id;
+        const userId = req.user;
+        const tweet = await Tweet.findById(tweetId);
+        if (!tweet) {
+            return res.status(404).json({ message: "Tweet not found" });
+        }
+        if (tweet.userId.toString() !== userId) {
+            return res.status(403).json({ message: "Unauthorized action" });
+        }
+        await Tweet.findByIdAndDelete(tweetId);
+        return res.status(200).json({ message: "Tweet deleted successfully" });
+    }
+    catch (error) {
+        return res.status(500).json({ message: "Internal Server Error" });
+    }
+};
+
+export const likeOrDislikeTweet = async (req, res) => {
+
+};
+
+export const getAllTweets = async (req, res) => {
+
+};
+
+export const getUserTweets = async (req, res) => {
+
+};
+
+export const getExploreTweets = async (req, res) => {
+
+};
