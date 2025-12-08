@@ -86,10 +86,24 @@ export const getUserTweets = async (req, res) => {
 
 export const getExploreTweets = async (req, res) => {
     try {
-        const tweets = await Tweet.find().sort({ likes: -1, createdAt: -1 });
+        const tweets = await Tweet.aggregate([
+            {
+                $addFields: {
+                    likesCount: { $size: "$likes" }
+                }
+            },
+            {
+                $sort: { likesCount: -1, createdAt: -1 }
+            },
+            {
+                $limit: 10
+            }
+        ]);
+
         return res.status(200).json(tweets);
-    }
-    catch (error) {
+    } catch (error) {
+        console.error("getExploreTweets error:", error);
         return res.status(500).json({ message: "Internal Server Error" });
     }
 };
+;
