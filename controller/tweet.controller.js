@@ -37,7 +37,27 @@ export const deleteTweet = async (req, res) => {
 };
 
 export const likeOrDislikeTweet = async (req, res) => {
-
+    try {
+        const tweetId = req.params.id;
+        const userId = req.user;
+        const tweet = await Tweet.findById(tweetId);
+        if (!tweet) {
+            return res.status(404).json({ message: "Tweet not found" });
+        }
+        if (tweet.likes.includes(userId)) {
+            tweet.likes = tweet.likes.filter(id => id.toString() !== userId);
+            await tweet.save();
+            return res.status(200).json({ message: "Tweet disliked" });
+        }
+        else {
+            tweet.likes.push(userId);
+            await tweet.save();
+            return res.status(200).json({ message: "Tweet liked" });
+        }
+    }
+    catch (error) {
+        return res.status(500).json({ message: "Internal Server Error" });
+    }
 };
 
 export const getAllTweets = async (req, res) => {
