@@ -56,3 +56,23 @@ export const userLogin = async (req, res) => {
         return res.status(500).json({ message: "Internal Server error" });
     }
 };
+
+export const isLoggedin = (req, res) => {
+    try {
+        return res.status(200).json(req.user);
+    }
+    catch (error) {
+        return res.status(500).json({ message: "Internal Server Error" });
+    }
+};
+
+export const userLogout = (req, res) => {
+    try {
+        res.clearCookie('token', {
+            httpOnly: true,
+        }).status(200).json({ message: "Logged out successfully" });
+    }
+    catch (error) {
+        return res.status(500).json({ message: "Internal Server error" });
+    }
+};
